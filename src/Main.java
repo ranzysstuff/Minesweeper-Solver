@@ -17,7 +17,7 @@ void main() {
             IO.println("generate -> do this first to make a board \n" +
                     "place -> open the manual mine placer menu \n" +
                     "board -> print the full board\n" +
-                    "solve -> attempt to solve current board\n" +
+                    "check -> check if board is solvable without guessing\n" +
                     "quit -> exit program");
 
         //place mines
@@ -55,7 +55,7 @@ void main() {
         }
 
         //attempt to solve current board
-        else if(input.equals("solve")) {
+        else if(input.equals("check")) {
             solve(mines, startingX, startingY, mineAmount);
         }
 
@@ -147,17 +147,28 @@ void solve(boolean[][] mines, int startingX, int startingY, int mineAmount) {
     boolean[][] flags = new boolean[mines.length][mines[0].length];
     int flagsPlaced = 0;
     boolean changed = true;
+    int basicRulePass;
+    int bruteForcePass = 0;
 
     //uncover starting position
     uncovered[startingX][startingY] = true;
 
+    //if starting position is a mine or, board is unsolvable
+    if (mines[startingX][startingY]) {
+        IO.println("Board is not solvable without guessing");
+        return;
+    }
+
     while(changed) {
+        basicRulePass = 0;
         //if the surrounding spots of a cell are all mines or all empty, mark them as such
         while (changed) {
+            basicRulePass++;
             changed = false;
             for (int x = 0; x < uncovered.length; x++)
                 for (int y = 0; y < uncovered[0].length; y++) {
                     if (uncovered[x][y]) {
+                        //get the surrounding tiles (within bounds of board)
                         pos[] surroundings = surrounding(x, y, uncovered.length, uncovered[0].length);
 
                         //find adjusted num (num - flags)
@@ -172,6 +183,7 @@ void solve(boolean[][] mines, int startingX, int startingY, int mineAmount) {
                             if (!uncovered[p.x][p.y] && !flags[p.x][p.y]) realSurroundings.add(p);
                         }
 
+                        //surrounding covered tiles are safe
                         if (adjustedNum == 0) {
                             for (pos p : realSurroundings) {
                                 uncovered[p.x][p.y] = true;
@@ -180,6 +192,7 @@ void solve(boolean[][] mines, int startingX, int startingY, int mineAmount) {
                             }
                         }
 
+                        //surrounding covered tiles are mines
                         if (adjustedNum == realSurroundings.size()) {
                             for (pos p : realSurroundings) {
                                 flags[p.x][p.y] = true;
@@ -190,16 +203,28 @@ void solve(boolean[][] mines, int startingX, int startingY, int mineAmount) {
                     }
 
                 }
-            if (changed) {
-                IO.println("Something changed");
+            if (bruteForcePass > 0) {
+                if (changed) {
+                    IO.println("Brute force pass " + bruteForcePass + ", Basic rule pass " +
+                            basicRulePass + ": Changed board, continuing...");
+                } else {
+                    IO.println("Brute force pass " + bruteForcePass + ", Basic rule pass " +
+                            basicRulePass + ": Didn't change board, running brute force pass...");
+                }
             } else {
-                IO.println("Nothing changed");
+                if (changed) {
+                    IO.println("Basic rule pass " +
+                            basicRulePass + ": Changed board, continuing...");
+                } else {
+                    IO.println("Basic rule pass " +
+                            basicRulePass + ": Didn't change board, running brute force pass...");
+                }
             }
-            printSolverBoard(nums, uncovered, mines, flags);
         }
 
         //brute force
         {
+            bruteForcePass++;
             changed = false;
             pos[] frontier = findFrontier(uncovered, flags);
             int n = frontier.length;
@@ -286,20 +311,19 @@ void solve(boolean[][] mines, int startingX, int startingY, int mineAmount) {
             }
 
             if (changed) {
-                IO.println("Something changed");
+                IO.println("Brute force pass " + bruteForcePass + ": Changed board, running basic rule passes...");
             } else {
-                IO.println("Nothing changed");
+                IO.println("Brute force pass " + bruteForcePass + ": Didn't change board, concluding...");
             }
-            printSolverBoard(nums, uncovered, mines, flags);
         }
     }
 
     //if all flags placed OR all tiles uncovered, board is clear
     if (flagsPlaced == mineAmount
             || tilesUncovered == uncovered.length * uncovered[0].length - mineAmount) {
-        IO.println("Board is solvable");
+        IO.println("Board is solvable without guessing");
     } else {
-        IO.println("Board is not solvable");
+        IO.println("Board is not solvable without guessing");
     }
 
 }
@@ -363,6 +387,7 @@ void printSolverBoard(int[][] nums, boolean[][] uncovered, boolean[][] mines, bo
         int x = 0;
         while (x < mines.length) {
             if (uncovered[x][y]) {
+                //if a tile is both uncovered and flagged, which shouldnt ever happen
                 if (flags[x][y]) {
                     IO.print(" UNCOVERED AND FLAGGED ");
                 } else {
