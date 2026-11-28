@@ -33,6 +33,7 @@ void main() {
             startingX = Integer.parseInt(IO.readln());
             IO.print("startingY: ");
             startingY = Integer.parseInt(IO.readln());
+
             mines = placeMines(width,height,mineAmount,startingX,startingY);
             nums = getNums(mines);
         }
@@ -55,11 +56,12 @@ void main() {
                 IO.println("generating new board...");
                 boardNumber++;
                 mines = placeMines(width, height, mineAmount, startingX, startingY);
-                solvable = solve(mines, startingX, startingY, mineAmount);
+                IO.println("checking board...");
+                solvable = solve(mines, startingX, startingY, mineAmount, false);
                 if (solvable) {
                     IO.println("board number " + boardNumber + " is solvable!");
                 } else {
-                    IO.println("board number " + boardNumber + " isn't solvable, genrating another...");
+                    IO.println("board number " + boardNumber + " isn't solvable, generating another...");
                 }
             }
             nums = getNums(mines);
@@ -86,7 +88,7 @@ void main() {
 
         //attempt to solve current board
         else if(input.equals("check")) {
-            solve(mines, startingX, startingY, mineAmount);
+            solve(mines, startingX, startingY, mineAmount, true);
         }
 
         //manual mine placer
@@ -170,7 +172,7 @@ int[][] getNums(boolean[][] mines) {
     }
         return runningNums;
 }
-boolean solve(boolean[][] mines, int startingX, int startingY, int mineAmount) {
+boolean solve(boolean[][] mines, int startingX, int startingY, int mineAmount, boolean printMessages) {
     int[][] nums = getNums(mines);
     boolean[][] uncovered = new boolean[mines.length][mines[0].length];
     int tilesUncovered = 0;
@@ -186,7 +188,7 @@ boolean solve(boolean[][] mines, int startingX, int startingY, int mineAmount) {
 
     //if starting position is a mine or, board is unsolvable
     if (mines[startingX][startingY]) {
-        IO.println("Board is not solvable without guessing");
+        if (printMessages) IO.println("Board is not solvable without guessing");
         return false;
     }
 
@@ -234,21 +236,23 @@ boolean solve(boolean[][] mines, int startingX, int startingY, int mineAmount) {
                     }
 
                 }
-            if (bruteForcePass > 0) {
-                if (changed) {
-                    IO.println("Brute force pass " + bruteForcePass + ", Basic rule pass " +
-                            basicRulePass + ": Changed board, continuing...");
+            if (printMessages) {
+                if (bruteForcePass > 0) {
+                    if (changed) {
+                        IO.println("Brute force pass " + bruteForcePass + ", Basic rule pass " +
+                                basicRulePass + ": Changed board, continuing...");
+                    } else {
+                        IO.println("Brute force pass " + bruteForcePass + ", Basic rule pass " +
+                                basicRulePass + ": Didn't change board, running brute force pass...");
+                    }
                 } else {
-                    IO.println("Brute force pass " + bruteForcePass + ", Basic rule pass " +
-                            basicRulePass + ": Didn't change board, running brute force pass...");
-                }
-            } else {
-                if (changed) {
-                    IO.println("Basic rule pass " +
-                            basicRulePass + ": Changed board, continuing...");
-                } else {
-                    IO.println("Basic rule pass " +
-                            basicRulePass + ": Didn't change board, running brute force pass...");
+                    if (changed) {
+                        IO.println("Basic rule pass " +
+                                basicRulePass + ": Changed board, continuing...");
+                    } else {
+                        IO.println("Basic rule pass " +
+                                basicRulePass + ": Didn't change board, running brute force pass...");
+                    }
                 }
             }
         }
@@ -340,11 +344,12 @@ boolean solve(boolean[][] mines, int startingX, int startingY, int mineAmount) {
                     changed = true;
                 }
             }
-
-            if (changed) {
-                IO.println("Brute force pass " + bruteForcePass + ": Changed board, running basic rule passes...");
-            } else {
-                IO.println("Brute force pass " + bruteForcePass + ": Didn't change board, concluding...");
+            if (printMessages) {
+                if (changed) {
+                    IO.println("Brute force pass " + bruteForcePass + ": Changed board, running basic rule passes...");
+                } else {
+                    IO.println("Brute force pass " + bruteForcePass + ": Didn't change board, concluding...");
+                }
             }
         }
     }
@@ -352,10 +357,10 @@ boolean solve(boolean[][] mines, int startingX, int startingY, int mineAmount) {
     //if all flags placed OR all tiles uncovered, board is clear
     if (flagsPlaced == mineAmount
             || tilesUncovered == uncovered.length * uncovered[0].length - mineAmount) {
-        IO.println("Board is solvable without guessing");
+        if (printMessages) IO.println("Board is solvable without guessing");
         return true;
     } else {
-        IO.println("Board is not solvable without guessing");
+        if (printMessages) IO.println("Board is not solvable without guessing");
         return false;
     }
 
