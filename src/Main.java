@@ -15,6 +15,7 @@ void main() {
         //help
         if(input.equals("help"))
             IO.println("generate -> do this first to make a board \n" +
+                    "generate no guess -> makes a board that doesnt have any guessing to begin with \n" +
                     "place -> open the manual mine placer menu \n" +
                     "board -> print the full board\n" +
                     "check -> check if board is solvable without guessing\n" +
@@ -36,6 +37,34 @@ void main() {
             nums = getNums(mines);
         }
 
+        //makes a board that doesnt have any guessing to begin with
+        else if (input.equals("generate no guess")) {
+            IO.print("width: ");
+            int width = Integer.parseInt(IO.readln());
+            IO.print("height: ");
+            int height = Integer.parseInt(IO.readln());
+            IO.print("mine amount: ");
+            mineAmount = Integer.parseInt(IO.readln());
+            IO.print("starting x: ");
+            startingX = Integer.parseInt(IO.readln());
+            IO.print("startingY: ");
+            startingY = Integer.parseInt(IO.readln());
+            boolean solvable = false;
+            int boardNumber = 0;
+            while(!solvable) {
+                IO.println("generating new board...");
+                boardNumber++;
+                mines = placeMines(width, height, mineAmount, startingX, startingY);
+                solvable = solve(mines, startingX, startingY, mineAmount);
+                if (solvable) {
+                    IO.println("board number " + boardNumber + " is solvable!");
+                } else {
+                    IO.println("board number " + boardNumber + " isn't solvable, genrating another...");
+                }
+            }
+            nums = getNums(mines);
+        }
+
         //print mines
         else if(input.equals("board")) {
             int x = 0;
@@ -48,6 +77,7 @@ void main() {
                         IO.print(nums[x][y]);
                     }
                     x++;
+                    IO.print(" ");
                 }
                 IO.print("|\n");
                 y++;
@@ -79,6 +109,7 @@ void main() {
                 }
             }
             input = "";
+            nums = getNums(mines);
         }
 
         //quit. doesnt need to do anything, loop closes itself
@@ -105,7 +136,6 @@ boolean[][] placeMines(int width, int height, int mineAmount, int startingX, int
         if(!runningMines[x][y] && !nextToStart) {
             runningMines[x][y] = true;
             mineAmount--;
-            IO.println("Mine placed at (" + x + ", " + y + ").");
         }
     }
 
@@ -140,7 +170,7 @@ int[][] getNums(boolean[][] mines) {
     }
         return runningNums;
 }
-void solve(boolean[][] mines, int startingX, int startingY, int mineAmount) {
+boolean solve(boolean[][] mines, int startingX, int startingY, int mineAmount) {
     int[][] nums = getNums(mines);
     boolean[][] uncovered = new boolean[mines.length][mines[0].length];
     int tilesUncovered = 0;
@@ -152,11 +182,12 @@ void solve(boolean[][] mines, int startingX, int startingY, int mineAmount) {
 
     //uncover starting position
     uncovered[startingX][startingY] = true;
+    tilesUncovered++;
 
     //if starting position is a mine or, board is unsolvable
     if (mines[startingX][startingY]) {
         IO.println("Board is not solvable without guessing");
-        return;
+        return false;
     }
 
     while(changed) {
@@ -322,8 +353,10 @@ void solve(boolean[][] mines, int startingX, int startingY, int mineAmount) {
     if (flagsPlaced == mineAmount
             || tilesUncovered == uncovered.length * uncovered[0].length - mineAmount) {
         IO.println("Board is solvable without guessing");
+        return true;
     } else {
         IO.println("Board is not solvable without guessing");
+        return false;
     }
 
 }

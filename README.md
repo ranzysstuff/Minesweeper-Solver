@@ -18,11 +18,11 @@ When playing minesweeper, I will sometimes lose or get stuck on a board and go t
 - [x] determine if a board is possible or not without guessing
 
 ## Future plans
-- [] No guess board generation from parameters
-- [] Multiple solvers running on the same board with multithreading
-- [] Board saving
-- [] Speed tests
-- [] Different solver strategies 
+- [x] No guess board generation from parameters
+- [ ] Multiple solvers running on the same board with multithreading
+- [ ] Board saving
+- [ ] Speed tests
+- [ ] Different solver strategies 
 
 ## How It Works
 ### Overview
