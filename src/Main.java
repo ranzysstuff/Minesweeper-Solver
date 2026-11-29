@@ -403,8 +403,15 @@ boolean solve(boolean[][] mines, int startingX, int startingY, int mineAmount, b
             int[] mineTally = new int[frontier.length];
             int validLayouts = 0;
             boolean[] isMine = new boolean[n];
+
             //if the frontier mines are the last remaining covered mines (used for solving with minecount)
             boolean ifLastMines = false;
+
+            //if the frontier is too big, this part will take forever and stall the whole program
+            if (n > 25) {
+                IO.println("warning, frontier is too large and program will likely stall for a while");
+            }
+
             /*
             * this is checking if the frontier mines are the last mines that havent been checked
             * it checks if frontier size is equals to total titles on the board - tiles already uncovered - flags
