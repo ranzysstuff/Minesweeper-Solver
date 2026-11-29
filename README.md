@@ -6,16 +6,17 @@ When playing minesweeper, I will sometimes lose or get stuck on a board and go t
 
 ## How to use
 - Clone repo
-- Run minesweeperSolver.java
+- Compile minesweeperSolver with java
+- Run minesweeperSolver
 - Generate a board (type 'generate')
 - Check if the board is solvable (type 'check')
 - To see a list of commands, type 'help' in the program
 
 ## MVP
-- [x] board generation
-- [x] board creation (manually)
-- [x] solve all boards that can be solved
-- [x] determine if a board is possible or not without guessing
+- [x] Board generation
+- [x] Board creation (manually)
+- [x] Solve all boards that can be solved
+- [x] Determine if a board is possible or not without guessing
 
 ## Future plans
 - [x] No guess board generation from parameters
@@ -34,6 +35,9 @@ It finds an adjusted number of each tile. This is found by taking the actual num
 ### Brute Force Pass
 The brute force pass starts by finding the frontier tiles of the board. The frontier tiles are all the tiles adjacent to uncovered tiles. These are the tiles on the board that have information to deduce safe/mine. Then, it loops through every possiblity of mine combinations for the frontier tiles, skipping and throwing out invalid combinations. A combination is deemed invalid if the number of mines exceeds minecount or if each tile doesn't have the correct amount of mines surrounding it. Each time a valid combination is discovered, the mine positions are noted and the amount of valid combinations is increased. After all combinations are checked, each frontier tile is examined. If a frontier tile was a mine in every valid combination, that tile is flagged. If a frontier tile was safe in every valid combination, that tile is uncovered. If a brute force pass doesn't change anything, it moves on to conclude and decide if the board is solvable without guessing by checking if the board is fully solved. If something is changed, the program returns to basic rules.
 
+### Generate No Guess
+The command 'generate no guess' generates a board that is guarenteed to be solvable without guessing. It generates random boards with the given parameters until a board is deemed solvable. 
+
 ### Current limitations
 Because the brute force pass checks every mine combination of the frontier mines with minimal optimization, on medium-large boards, the program can take obscene amounts of time to solve. This can be remedied in the future with a few different strategies. 
 
@@ -41,7 +45,3 @@ Because the brute force pass checks every mine combination of the frontier mines
 - Java
 - Java ArrayList
 - Java LinkedHashSet
-
-
-
-Made in Java
