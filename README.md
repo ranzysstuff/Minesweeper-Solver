@@ -12,6 +12,9 @@ When playing minesweeper, I will sometimes lose or get stuck on a board and go t
 - Check if the board is solvable (type 'check')
 - To see a list of commands, type 'help' in the program
 
+## Demo
+https://www.youtube.com/watch?v=hL-skTjnuO0
+
 ## MVP
 - [x] Board generation
 - [x] Board creation (manually)
